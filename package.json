@@ -1,0 +1,28 @@
+{
+  "name": "url-safety-checker",
+  "version": "1.0.0",
+  "description": "A full-stack URL safety analyzer using SSL, port scanning, WHOIS, Google Safe Browsing, and VirusTotal APIs",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "dependencies": {
+    "axios": "^1.6.7",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.18.3",
+    "express-rate-limit": "^7.2.0",
+    "helmet": "^7.1.0",
+    "ssl-checker": "^2.0.7",
+    "whois-json": "^2.0.4"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "author": "URL Safety Checker",
+  "license": "MIT"
+}

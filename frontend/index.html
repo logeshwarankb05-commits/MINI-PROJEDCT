@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>URL Safety Checker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- ── Background Grid ───────────────────────────────────── -->
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <!-- ── Header ────────────────────────────────────────────── -->
+  <header class="site-header">
+    <div class="logo">
+      <span class="logo-icon">⬡</span>
+      <span class="logo-text">SafeLink</span>
+    </div>
+    <nav class="header-nav">
+      <span id="api-status" class="api-badge loading">Checking APIs...</span>
+    </nav>
+  </header>
+
+  <!-- ── Hero ──────────────────────────────────────────────── -->
+  <main class="main">
+    <section class="hero">
+      <div class="hero-eyebrow">
+        <span class="dot dot--pulse"></span>
+        Real-time threat intelligence
+      </div>
+      <h1 class="hero-title">
+        Is this URL<br />
+        <span class="title-accent">safe to visit?</span>
+      </h1>
+      <p class="hero-sub">
+        7-layer security scan — SSL, ports, WHOIS, keywords, HTTPS,<br />
+        Google Safe Browsing &amp; VirusTotal in one shot.
+      </p>
+
+      <!-- ── Search Form ──────────────────────────────────── -->
+      <div class="search-container">
+        <div class="search-box" id="search-box">
+          <span class="search-prefix">https://</span>
+          <input
+            type="text"
+            id="url-input"
+            class="search-input"
+            placeholder="paste any URL here..."
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="none"
+            spellcheck="false"
+            aria-label="Enter URL to check"
+          />
+          <button class="search-btn" id="scan-btn" aria-label="Scan URL">
+            <span class="btn-text">Scan</span>
+            <span class="btn-icon">→</span>
+          </button>
+        </div>
+        <p class="search-hint" id="url-hint"></p>
+      </div>
+
+      <!-- ── Stats Strip ──────────────────────────────────── -->
+      <div class="stats-strip">
+        <div class="stat"><span class="stat-n">7</span><span class="stat-l">checks</span></div>
+        <div class="stat-divider"></div>
+        <div class="stat"><span class="stat-n">70+</span><span class="stat-l">AV engines</span></div>
+        <div class="stat-divider"></div>
+        <div class="stat"><span class="stat-n">0</span><span class="stat-l">data stored</span></div>
+      </div>
+    </section>
+
+    <!-- ── Loading State ─────────────────────────────────── -->
+    <section class="loading-section hidden" id="loading-section" aria-live="polite" aria-label="Scanning in progress">
+      <div class="loader-ring"></div>
+      <div class="loader-steps" id="loader-steps">
+        <div class="loader-step active" data-step="ssl">🔒 Checking SSL certificate...</div>
+        <div class="loader-step" data-step="ports">🌐 Scanning open ports...</div>
+        <div class="loader-step" data-step="whois">📅 Looking up domain age...</div>
+        <div class="loader-step" data-step="keywords">⚠️ Analyzing URL patterns...</div>
+        <div class="loader-step" data-step="google">🛡️ Querying Google Safe Browsing...</div>
+        <div class="loader-step" data-step="vt">🦠 Running VirusTotal scan...</div>
+      </div>
+    </section>
+
+    <!-- ── Results Panel ─────────────────────────────────── -->
+    <section class="results-section hidden" id="results-section" aria-live="polite">
+
+      <!-- Risk Score Card -->
+      <div class="score-card" id="score-card">
+        <div class="score-left">
+          <div class="score-url" id="result-url"></div>
+          <div class="score-label" id="score-label">Analyzing...</div>
+          <div class="score-sub" id="score-sub"></div>
+        </div>
+        <div class="score-right">
+          <div class="score-ring-wrap">
+            <svg class="score-ring" viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="ring-bg" cx="60" cy="60" r="50" />
+              <circle class="ring-fill" id="ring-fill" cx="60" cy="60" r="50"
+                stroke-dasharray="314"
+                stroke-dashoffset="314"
+                transform="rotate(-90 60 60)" />
+            </svg>
+            <div class="score-number" id="score-number">0</div>
+          </div>
+          <div class="score-ring-label">Risk Score</div>
+        </div>
+      </div>
+
+      <!-- Check Cards Grid -->
+      <div class="checks-grid" id="checks-grid">
+
+        <!-- SSL -->
+        <div class="check-card" id="card-ssl">
+          <div class="check-header">
+            <span class="check-icon">🔒</span>
+            <span class="check-name">SSL Certificate</span>
+            <span class="check-badge" id="badge-ssl">—</span>
+          </div>
+          <div class="check-body" id="body-ssl">
+            <div class="check-message" id="msg-ssl"></div>
+            <div class="check-details" id="details-ssl"></div>
+          </div>
+        </div>
+
+        <!-- HTTPS -->
+        <div class="check-card" id="card-https">
+          <div class="check-header">
+            <span class="check-icon">🔐</span>
+            <span class="check-name">HTTPS Protocol</span>
+            <span class="check-badge" id="badge-https">—</span>
+          </div>
+          <div class="check-body" id="body-https">
+            <div class="check-message" id="msg-https"></div>
+          </div>
+        </div>
+
+        <!-- Domain Age -->
+        <div class="check-card" id="card-domain">
+          <div class="check-header">
+            <span class="check-icon">📅</span>
+            <span class="check-name">Domain Age</span>
+            <span class="check-badge" id="badge-domain">—</span>
+          </div>
+          <div class="check-body" id="body-domain">
+            <div class="check-message" id="msg-domain"></div>
+            <div class="check-details" id="details-domain"></div>
+          </div>
+        </div>
+
+        <!-- Open Ports -->
+        <div class="check-card" id="card-ports">
+          <div class="check-header">
+            <span class="check-icon">🌐</span>
+            <span class="check-name">Open Ports</span>
+            <span class="check-badge" id="badge-ports">—</span>
+          </div>
+          <div class="check-body" id="body-ports">
+            <div class="check-message" id="msg-ports"></div>
+            <div class="check-details" id="details-ports"></div>
+          </div>
+        </div>
+
+        <!-- Keywords -->
+        <div class="check-card" id="card-keywords">
+          <div class="check-header">
+            <span class="check-icon">⚠️</span>
+            <span class="check-name">Suspicious Patterns</span>
+            <span class="check-badge" id="badge-keywords">—</span>
+          </div>
+          <div class="check-body" id="body-keywords">
+            <div class="check-message" id="msg-keywords"></div>
+            <div class="check-details" id="details-keywords"></div>
+          </div>
+        </div>
+
+        <!-- Google Safe Browsing -->
+        <div class="check-card" id="card-google">
+          <div class="check-header">
+            <span class="check-icon">🛡️</span>
+            <span class="check-name">Google Safe Browsing</span>
+            <span class="check-badge" id="badge-google">—</span>
+          </div>
+          <div class="check-body" id="body-google">
+            <div class="check-message" id="msg-google"></div>
+            <div class="check-details" id="details-google"></div>
+          </div>
+        </div>
+
+        <!-- VirusTotal — full width -->
+        <div class="check-card check-card--wide" id="card-vt">
+          <div class="check-header">
+            <span class="check-icon">🦠</span>
+            <span class="check-name">VirusTotal — Multi-Engine Scan</span>
+            <span class="check-badge" id="badge-vt">—</span>
+          </div>
+          <div class="check-body" id="body-vt">
+            <div class="check-message" id="msg-vt"></div>
+            <div class="vt-bar-wrap" id="vt-bar-wrap">
+              <div class="vt-bar">
+                <div class="vt-bar-fill vt-malicious"  id="vt-bar-malicious"  style="width:0%"></div>
+                <div class="vt-bar-fill vt-suspicious" id="vt-bar-suspicious" style="width:0%"></div>
+                <div class="vt-bar-fill vt-harmless"   id="vt-bar-harmless"   style="width:0%"></div>
+                <div class="vt-bar-fill vt-undetected" id="vt-bar-undetected" style="width:0%"></div>
+              </div>
+              <div class="vt-legend">
+                <span class="vt-leg vt-malicious">Malicious <span id="vt-n-malicious">0</span></span>
+                <span class="vt-leg vt-suspicious">Suspicious <span id="vt-n-suspicious">0</span></span>
+                <span class="vt-leg vt-harmless">Clean <span id="vt-n-harmless">0</span></span>
+                <span class="vt-leg vt-undetected">Undetected <span id="vt-n-undetected">0</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /checks-grid -->
+
+      <div class="result-footer">
+        <span class="result-ts" id="result-ts"></span>
+        <button class="scan-again-btn" id="scan-again-btn">Scan another URL</button>
+      </div>
+
+    </section><!-- /results-section -->
+
+    <!-- ── Error State ────────────────────────────────────── -->
+    <div class="error-card hidden" id="error-card" role="alert">
+      <span class="error-icon">✕</span>
+      <p class="error-msg" id="error-msg">Something went wrong.</p>
+    </div>
+
+  </main>
+
+  <!-- ── Footer ────────────────────────────────────────────── -->
+  <footer class="site-footer">
+    <p>SafeLink · Powered by Google Safe Browsing &amp; VirusTotal · No data stored</p>
+  </footer>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
